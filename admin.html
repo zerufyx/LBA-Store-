@@ -39,6 +39,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14p
 label.f small{color:var(--muted);font-weight:500}
 input[type=text],input[type=email],input[type=password],input[type=number],input[type=search],textarea{width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-size:16px}
 textarea{min-height:96px;resize:vertical}
+select{width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-size:16px}
 .msg{min-height:20px;font-size:14px;color:var(--red)}
 .msg.ok{color:var(--green)}
 
@@ -59,6 +60,10 @@ textarea{min-height:96px;resize:vertical}
 .stats b{color:var(--fg);font-variant-numeric:tabular-nums}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:12px}
 .bar input{flex:1;min-width:160px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.chips button{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:13px;color:var(--muted)}
+.chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.cph{width:68px;height:84px;border-radius:8px;flex:none;background:var(--panel-2);display:grid;place-items:center;font-size:11px;line-height:1.2;color:var(--muted);text-align:center;padding:4px}
 .list{display:flex;flex-direction:column;gap:8px;padding-bottom:40px}
 .row{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
 .row.off{opacity:.55}
@@ -78,11 +83,11 @@ textarea{min-height:96px;resize:vertical}
 .empty b{color:var(--fg);font-size:18px}
 .settings{display:flex;flex-direction:column;gap:14px;padding-block:14px 40px;max-width:460px}
 
-#editor{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
-#editor .head{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-#editor .head .wrap{display:flex;align-items:center;justify-content:space-between;padding-block:12px}
-#editor h2{margin:0;font-family:var(--display);font-size:22px;letter-spacing:.06em;color:var(--gold-hi)}
-#editor form{display:flex;flex-direction:column;gap:16px;padding-block:16px}
+#editor,.sheetfull{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+#editor .head,.sheetfull .head{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+#editor .head .wrap,.sheetfull .head .wrap{display:flex;align-items:center;justify-content:space-between;padding-block:12px}
+#editor h2,.sheetfull h2{margin:0;font-family:var(--display);font-size:22px;letter-spacing:.06em;color:var(--gold-hi)}
+#editor form,.sheetfull form{display:flex;flex-direction:column;gap:16px;padding-block:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .two>*{min-width:0}
 .checks{display:flex;gap:10px;flex-wrap:wrap}
@@ -129,19 +134,28 @@ textarea{min-height:96px;resize:vertical}
   <div class="wrap">
     <div class="tabs" role="tablist">
       <button role="tab" type="button" aria-selected="true" data-tab="prod">Gorras</button>
+      <button role="tab" type="button" aria-selected="false" data-tab="cat">Categorías</button>
       <button role="tab" type="button" aria-selected="false" data-tab="set">Ajustes</button>
     </div>
 
     <div id="tab-prod">
       <div class="stats" id="stats"></div>
       <div class="bar"><button class="btn gold" id="newBtn" type="button">+ Nueva gorra</button><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre"></div>
+      <div class="chips" id="chips"></div>
       <div class="list" id="list"></div>
+    </div>
+
+    <div id="tab-cat" hidden>
+      <div class="bar" style="padding-top:10px"><button class="btn gold" id="newCat" type="button">+ Nueva categoría</button></div>
+      <p style="color:var(--muted);margin:0 0 10px;font-size:14px">Con una sola categoría el catálogo no muestra filtros. Desde dos, salen la cinta de categorías y los filtros.</p>
+      <div class="list" id="catList"></div>
     </div>
 
     <div id="tab-set" hidden>
       <form class="settings" id="setForm" novalidate>
         <label class="f">WhatsApp<small>Con el 1 adelante, solo números. Ej: 14075551234</small><input id="sWa" type="text" inputmode="numeric" autocomplete="off"></label>
         <label class="f">Usuario de Instagram<small>Sin @</small><input id="sIg" type="text" autocomplete="off"></label>
+        <label class="f">Usuario de TikTok<small>Sin @. Vacío = no sale en el catálogo</small><input id="sTt" type="text" autocomplete="off"></label>
         <button class="btn gold" type="submit">Guardar ajustes</button>
         <div class="msg" id="setMsg" role="status"></div>
       </form>
@@ -160,9 +174,16 @@ textarea{min-height:96px;resize:vertical}
       </div>
       <label class="f">Nombre<input id="fName" type="text" maxlength="60" required placeholder="Ej: Espinas Rosé"></label>
       <div class="two">
+        <label class="f">Categoría<select id="fCat"></select></label>
+        <label class="f">Etiqueta<select id="fBadge">
+          <option value="">Sin etiqueta</option><option>Nuevo</option><option>Exclusivo</option><option>Oferta</option><option>Últimas piezas</option><option>Edición limitada</option>
+        </select></label>
+      </div>
+      <div class="two">
         <label class="f">Precio<small>Vacío = "Consultar"</small><input id="fPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Consultar"></label>
         <label class="f">Color<small>&nbsp;</small><input id="fColor" type="text" maxlength="40" placeholder="Ej: Negro y oro rosa"></label>
       </div>
+      <label class="f">Tallas<small>Opcional, separadas por coma. Ej: S/M, L/XL o 7 1/4, 7 3/8</small><input id="fSizes" type="text" maxlength="120" placeholder="Ajustable"></label>
       <label class="f">Frase corta<small>Sale en la tarjeta del catálogo</small><input id="fSummary" type="text" maxlength="90" placeholder="Ej: Negra con cruz de pedrería en oro rosa."></label>
       <label class="f">Detalles<small>Salen al abrir la gorra</small><textarea id="fDesc" maxlength="600" placeholder="Material, bordado, visera, ajuste…"></textarea></label>
       <div class="checks">
@@ -174,6 +195,20 @@ textarea{min-height:96px;resize:vertical}
     </form>
   </div>
   <div class="foot"><div class="wrap"><button class="btn" id="edCancel" type="button">Cancelar</button><button class="btn gold" id="saveBtn" type="button">Guardar</button></div></div>
+</section>
+
+<section id="catEd" class="sheetfull" hidden aria-modal="true" role="dialog" aria-labelledby="ceTitle">
+  <div class="head"><div class="wrap"><h2 id="ceTitle">Nueva categoría</h2><button class="btn" id="ceClose" type="button">Cerrar</button></div></div>
+  <div class="wrap">
+    <form id="ceForm" novalidate>
+      <div><div style="margin-bottom:8px;font-weight:600">Foto de la tarjeta <small style="color:var(--muted);font-weight:500">Si no pones, usa la foto de la primera gorra.</small></div><div class="photos" id="cePhoto"></div><input id="ceFile" type="file" accept="image/*" hidden></div>
+      <label class="f">Nombre<input id="ceName" type="text" maxlength="40" required placeholder="Ej: Trucker"></label>
+      <div class="checks"><label><input id="ceActive" type="checkbox" checked> Visible en el catálogo</label></div>
+      <button class="btn danger" id="ceDel" type="button" hidden>Borrar esta categoría</button>
+      <div class="msg" id="ceMsg" role="alert"></div>
+    </form>
+  </div>
+  <div class="foot"><div class="wrap"><button class="btn" id="ceCancel" type="button">Cancelar</button><button class="btn gold" id="ceSave" type="button">Guardar</button></div></div>
 </section>
 
 <div class="toast" id="toast" role="status"></div>
@@ -194,7 +229,7 @@ const DEMO=[
 ];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"$"+Number(n).toLocaleString("en-US",{maximumFractionDigits:2});
-let sb=null,items=[],fq="",ed=null,photos=[],busy=false;
+let sb=null,items=[],fq="",fcat="todos",ed=null,photos=[],busy=false,cats=[],CATS={},ced=null,cphoto=null;
 
 function toast(t,err){const e=$("#toast");e.textContent=t;e.classList.toggle("err",!!err);e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),err?4200:2200)}
 function show(id){["#login","#app"].forEach(s=>$(s).hidden=s!==id)}
@@ -224,13 +259,13 @@ async function enter(){
   if(!user){show("#login");return}
   const {data,error}=await sb.from("lba_admins").select("user_id").eq("user_id",user.id).maybeSingle();
   if(error||!data){await sb.auth.signOut();show("#login");$("#loginMsg").textContent="Esta cuenta no tiene permiso para entrar al panel.";return}
-  show("#app");loadProducts();loadSettings();
+  show("#app");await loadCats();loadProducts();loadSettings();
 }
 $("#logout").onclick=async()=>{await sb.auth.signOut();show("#login")};
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));
-  ["prod","set"].forEach(t=>$("#tab-"+t).hidden=b.dataset.tab!==t);
+  ["prod","cat","set"].forEach(t=>$("#tab-"+t).hidden=b.dataset.tab!==t);
 });
 
 // ---------- gorras ----------
@@ -238,7 +273,7 @@ async function loadProducts(){
   $("#list").innerHTML=`<div class="empty">Cargando…</div>`;
   const {data,error}=await sb.from(T).select("*").order("sort",{ascending:true}).order("created_at",{ascending:false});
   if(error){$("#list").innerHTML=`<div class="empty"><b>No se pudieron cargar las gorras.</b>${esc(error.message)}<br>Revisa que corriste luisba.sql en Supabase.</div>`;return}
-  items=data||[];render();
+  items=data||[];render();renderCatList();
 }
 function render(){
   const vis=items.filter(x=>x.active).length,sold=items.filter(x=>x.sold).length;
@@ -247,15 +282,18 @@ function render(){
     $("#list").innerHTML=`<div class="empty"><b>Todavía no hay gorras.</b>Puedes cargar las ${DEMO.length} de la maqueta para empezar, o crear la primera.<button class="btn gold" id="importBtn" type="button">Cargar las ${DEMO.length} gorras de la maqueta</button></div>`;
     $("#importBtn").onclick=importDemo;return;
   }
-  const list=items.filter(x=>x.name.toLowerCase().includes(fq.toLowerCase()));
+  $("#chips").innerHTML=cats.length>1?[["todos","Todas"],...Object.entries(CATS)].map(([k,l])=>`<button type="button" aria-pressed="${k===fcat}" data-c="${esc(k)}">${esc(l)} (${k==="todos"?items.length:items.filter(x=>x.category===k).length})</button>`).join(""):"";
+  const filtering=fq||fcat!=="todos";
+  const list=items.filter(x=>(fcat==="todos"||x.category===fcat)&&x.name.toLowerCase().includes(fq.toLowerCase()));
   $("#list").innerHTML=list.length?list.map(x=>{const i=items.indexOf(x);return `<div class="row${x.active?"":" off"}">
     <img src="${esc(x.images[0]||"img/logo.png")}" alt="" loading="lazy">
-    <div class="info"><b>${esc(x.name)}</b><small>${x.price!=null?money(x.price):"Consultar"}${x.color?" · "+esc(x.color):""}</small>
+    <div class="info"><b>${esc(x.name)}</b><small>${x.price!=null?money(x.price):"Consultar"}${cats.length>1?" · "+esc(CATS[x.category]||x.category):""}${x.badge?" · "+esc(x.badge):""}</small>
       <div class="flags"><button type="button" data-f="active" data-id="${x.id}" aria-pressed="${x.active}">${x.active?"Visible":"Oculta"}</button><button type="button" data-f="sold" data-id="${x.id}" aria-pressed="${x.sold}">${x.sold?"Agotada":"Disponible"}</button></div></div>
-    <div class="ops"><button type="button" data-edit="${x.id}">Editar</button><div class="mv"><button type="button" data-mv="-1" data-id="${x.id}" aria-label="Subir" ${fq||i===0?"disabled":""}>↑</button><button type="button" data-mv="1" data-id="${x.id}" aria-label="Bajar" ${fq||i===items.length-1?"disabled":""}>↓</button></div></div>
+    <div class="ops"><button type="button" data-edit="${x.id}">Editar</button><div class="mv"><button type="button" data-mv="-1" data-id="${x.id}" aria-label="Subir" ${filtering||i===0?"disabled":""}>↑</button><button type="button" data-mv="1" data-id="${x.id}" aria-label="Bajar" ${filtering||i===items.length-1?"disabled":""}>↓</button></div></div>
   </div>`}).join(""):`<div class="empty">No hay gorras con ese nombre.</div>`;
 }
 $("#search").oninput=e=>{fq=e.target.value.trim();render()};
+$("#chips").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;fcat=b.dataset.c;render()};
 $("#list").onclick=async e=>{
   const f=e.target.closest("[data-f]"),mv=e.target.closest("[data-mv]"),edb=e.target.closest("[data-edit]");
   if(edb){openEditor(items.find(x=>x.id==edb.dataset.edit));return}
@@ -305,6 +343,11 @@ $("#fileIn").onchange=async e=>{
 function openEditor(x){
   ed=x||null;$("#edTitle").textContent=x?"Editar gorra":"Nueva gorra";$("#edMsg").textContent="";
   $("#fName").value=x?.name||"";$("#fPrice").value=x?.price??"";$("#fColor").value=x?.color||"";
+  const fc=$("#fCat");fc.innerHTML=cats.map(c=>`<option value="${esc(c.slug)}">${esc(c.name)}${c.active?"":" (oculta)"}</option>`).join("");
+  if(x&&x.category&&!cats.some(c=>c.slug===x.category))fc.add(new Option(x.category,x.category));
+  fc.value=x?.category||(fcat!=="todos"?fcat:(cats[0]?.slug||"gorras"));
+  const bs=$("#fBadge");if(x?.badge&&![...bs.options].some(o=>o.value===x.badge))bs.add(new Option(x.badge,x.badge));bs.value=x?.badge||"";
+  $("#fSizes").value=x?.sizes||"";
   $("#fSummary").value=x?.summary||"";$("#fDesc").value=x?.description||"";
   $("#fActive").checked=x?x.active:true;$("#fSold").checked=x?x.sold:false;
   photos=(x?.images||[]).map(u=>({url:u}));renderPhotos();
@@ -313,7 +356,7 @@ function openEditor(x){
 function closeEditor(){photos.forEach(p=>p.preview&&URL.revokeObjectURL(p.preview));$("#editor").hidden=true;document.body.style.overflow="";ed=null}
 $("#newBtn").onclick=()=>openEditor(null);
 $("#edClose").onclick=closeEditor;$("#edCancel").onclick=closeEditor;
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#editor").hidden)closeEditor()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#editor").hidden)closeEditor();if(!$("#catEd").hidden)closeCatEd()});
 
 $("#saveBtn").onclick=async()=>{
   if(busy)return;const m=$("#edMsg");m.textContent="";
@@ -326,7 +369,7 @@ $("#saveBtn").onclick=async()=>{
     const urls=[];let n=0;const total=photos.filter(p=>p.blob).length;
     for(const p of photos){if(p.blob){btn.textContent=`Subiendo foto ${++n} de ${total}…`;p.url=await upload(p.blob);delete p.blob}urls.push(p.url)}
     btn.textContent="Guardando…";
-    const row={name,price:pr===""?null:+pr,color:$("#fColor").value.trim(),summary:$("#fSummary").value.trim(),description:$("#fDesc").value.trim(),
+    const row={name,category:$("#fCat").value||"gorras",badge:$("#fBadge").value,sizes:$("#fSizes").value.split(",").map(s=>s.trim()).filter(Boolean).join(", "),price:pr===""?null:+pr,color:$("#fColor").value.trim(),summary:$("#fSummary").value.trim(),description:$("#fDesc").value.trim(),
       images:urls,active:$("#fActive").checked,sold:$("#fSold").checked,updated_at:new Date().toISOString()};
     let res;
     if(ed){res=await sb.from(T).update(row).eq("id",ed.id)}
@@ -352,22 +395,94 @@ async function importDemo(){
   try{
     for(let k=0;k<DEMO.length;k++){const x=DEMO[k];b.textContent=`Subiendo ${k+1} de ${DEMO.length}…`;
       const blob=await compress(x.img);const url=await upload(blob);
-      const {error}=await sb.from(T).insert({name:x.name,summary:x.summary,description:x.description,color:x.color,images:[url],sort:k*10,active:true,sold:false});
+      const {error}=await sb.from(T).insert({name:x.name,category:cats[0]?.slug||"gorras",summary:x.summary,description:x.description,color:x.color,images:[url],sort:k*10,active:true,sold:false});
       if(error)throw error}
     toast("Listo, gorras cargadas");await loadProducts();
   }catch(err){toast("No se pudo cargar: "+(err.message||err),true);b.disabled=false;b.textContent=`Cargar las ${DEMO.length} gorras de la maqueta`}
 }
 
+// ---------- categorías ----------
+const slugify=t=>t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"categoria";
+let catTable=true;
+async function loadCats(){
+  const {data,error}=await sb.from("lba_categories").select("*").order("sort",{ascending:true});
+  catTable=!error;cats=error?[{slug:"gorras",name:"Gorras",active:true,image:"",sort:0}]:(data||[]);
+  CATS=Object.fromEntries(cats.map(c=>[c.slug,c.name]));renderCatList();
+}
+function renderCatList(){
+  if(!catTable){$("#catList").innerHTML=`<div class="empty"><b>Falta un paso en Supabase.</b>Vuelve a correr luisba.sql completo en el SQL Editor y recarga esta página.</div>`;$("#newCat").disabled=true;return}
+  $("#newCat").disabled=false;
+  $("#catList").innerHTML=cats.length?cats.map((c,i)=>{const n=items.filter(x=>x.category===c.slug).length,first=items.find(x=>x.category===c.slug);const im=c.image||first?.images?.[0];return `<div class="row${c.active?"":" off"}">
+    ${im?`<img src="${esc(im)}" alt="" loading="lazy">`:`<div class="cph">Sin foto</div>`}
+    <div class="info"><b>${esc(c.name)}</b><small>${n} gorra${n===1?"":"s"}</small>
+      <div class="flags"><button type="button" data-cf="${c.id}" data-f="active" aria-pressed="${c.active}">${c.active?"Visible":"Oculta"}</button></div></div>
+    <div class="ops"><button type="button" data-ce="${c.id}">Editar</button><div class="mv"><button type="button" data-cm="-1" data-id="${c.id}" aria-label="Subir" ${i===0?"disabled":""}>↑</button><button type="button" data-cm="1" data-id="${c.id}" aria-label="Bajar" ${i===cats.length-1?"disabled":""}>↓</button></div></div>
+  </div>`}).join(""):`<div class="empty"><b>No hay categorías.</b>Crea la primera.</div>`;
+}
+$("#catList").onclick=async e=>{
+  const f=e.target.closest("[data-cf]"),mv=e.target.closest("[data-cm]"),edb=e.target.closest("[data-ce]");
+  if(edb){openCatEd(cats.find(c=>c.id==edb.dataset.ce));return}
+  if(busy)return;
+  if(f){const c=cats.find(x=>x.id==f.dataset.cf),v=!c.active;busy=true;const {error}=await sb.from("lba_categories").update({active:v}).eq("id",c.id);busy=false;
+    if(error){toast("No se pudo guardar: "+error.message,true);return}c.active=v;renderCatList();toast(v?"Categoría visible":"Categoría oculta");return}
+  if(mv){const i=cats.findIndex(c=>c.id==mv.dataset.id),j=i+(+mv.dataset.cm);if(j<0||j>=cats.length)return;
+    const order=cats.slice();[order[i],order[j]]=[order[j],order[i]];busy=true;
+    const res=await Promise.all(order.map((c,k)=>c.sort!==k*10?sb.from("lba_categories").update({sort:k*10}).eq("id",c.id).then(r=>{if(!r.error)c.sort=k*10;return r}):Promise.resolve({})));busy=false;
+    if(res.some(r=>r.error)){toast("No se pudo cambiar el orden.",true);loadCats();return}cats=order;renderCatList()}
+};
+function renderCatPhoto(){
+  $("#cePhoto").innerHTML=(cphoto?`<div class="ph"><img src="${esc(cphoto.preview||cphoto.url)}" alt=""><div class="pops"><span></span><button type="button" id="ceRm" aria-label="Quitar foto">×</button><span></span></div></div>`:"")
+    +`<label class="addph" for="ceFile"><b>+</b>${cphoto?"Cambiar foto":"Agregar foto"}</label>`;
+  const rm=$("#ceRm");if(rm)rm.onclick=()=>{if(cphoto?.preview)URL.revokeObjectURL(cphoto.preview);cphoto=null;renderCatPhoto()};
+}
+$("#ceFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const b=await compress(f,900,.85);if(cphoto?.preview)URL.revokeObjectURL(cphoto.preview);cphoto={blob:b,preview:URL.createObjectURL(b)};renderCatPhoto()}catch{toast("No se pudo leer la foto. Usa JPG o PNG.",true)}};
+function openCatEd(c){
+  ced=c||null;$("#ceTitle").textContent=c?"Editar categoría":"Nueva categoría";$("#ceMsg").textContent="";
+  $("#ceName").value=c?.name||"";$("#ceActive").checked=c?c.active:true;cphoto=c?.image?{url:c.image}:null;renderCatPhoto();
+  $("#ceDel").hidden=!c;$("#catEd").hidden=false;document.body.style.overflow="hidden";
+}
+function closeCatEd(){if(cphoto?.preview)URL.revokeObjectURL(cphoto.preview);$("#catEd").hidden=true;document.body.style.overflow="";ced=null}
+$("#newCat").onclick=()=>openCatEd(null);$("#ceClose").onclick=closeCatEd;$("#ceCancel").onclick=closeCatEd;
+$("#ceSave").onclick=async()=>{
+  if(busy)return;const m=$("#ceMsg");m.textContent="";const name=$("#ceName").value.trim();
+  if(!name){m.textContent="Escribe el nombre de la categoría.";return}
+  if(cats.some(c=>c!==ced&&c.name.toLowerCase()===name.toLowerCase())){m.textContent="Ya existe una categoría con ese nombre.";return}
+  busy=true;const btn=$("#ceSave");btn.disabled=true;btn.textContent="Guardando…";
+  try{
+    let image=cphoto?(cphoto.url||""):"";
+    if(cphoto?.blob){btn.textContent="Subiendo foto…";image=await upload(cphoto.blob);cphoto.url=image;delete cphoto.blob}
+    const row={name,image,active:$("#ceActive").checked};let res;
+    if(ced){res=await sb.from("lba_categories").update(row).eq("id",ced.id)}
+    else{let sl=slugify(name),k=2;while(cats.some(c=>c.slug===sl))sl=slugify(name)+"-"+k++;
+      res=await sb.from("lba_categories").insert({...row,slug:sl,sort:cats.length?Math.max(...cats.map(c=>c.sort))+10:0})}
+    if(res.error)throw res.error;
+    if(ced&&ced.image&&ced.image!==image){const pth=pathOf(ced.image);if(pth)sb.storage.from(BUCKET).remove([pth])}
+    const was=!!ced;closeCatEd();await loadCats();render();toast(was?"Categoría guardada":"Categoría creada");
+  }catch(err){m.textContent="No se pudo guardar: "+(err.message||err)}
+  finally{busy=false;btn.disabled=false;btn.textContent="Guardar"}
+};
+$("#ceDel").onclick=async()=>{
+  if(!ced||busy)return;const n=items.filter(x=>x.category===ced.slug).length;
+  if(n){$("#ceMsg").textContent=`Esta categoría tiene ${n} gorra${n===1?"":"s"}. Muévelas a otra categoría o bórralas primero.`;return}
+  if(cats.length<2){$("#ceMsg").textContent="Debe quedar al menos una categoría.";return}
+  if(!confirm(`¿Borrar la categoría "${ced.name}"?`))return;
+  busy=true;const {error}=await sb.from("lba_categories").delete().eq("id",ced.id);busy=false;
+  if(error){$("#ceMsg").textContent="No se pudo borrar: "+error.message;return}
+  const pth=ced.image&&pathOf(ced.image);if(pth)sb.storage.from(BUCKET).remove([pth]);
+  closeCatEd();await loadCats();render();toast("Categoría borrada");
+};
+
 // ---------- ajustes ----------
 async function loadSettings(){
   const {data}=await sb.from("lba_settings").select("*").eq("id",1).maybeSingle();
-  if(data){$("#sWa").value=data.whatsapp||"";$("#sIg").value=data.instagram||""}
+  if(data){$("#sWa").value=data.whatsapp||"";$("#sIg").value=data.instagram||"";$("#sTt").value=data.tiktok||""}
 }
 $("#setForm").addEventListener("submit",async e=>{
   e.preventDefault();const m=$("#setMsg");m.className="msg";m.textContent="";
   let wa=$("#sWa").value.replace(/\D/g,"");if(wa.length===10)wa="1"+wa;
   if(wa.length<11){m.textContent="Escribe el WhatsApp completo, con el 1 adelante. Ej: 14075551234";return}
-  const {error}=await sb.from("lba_settings").update({whatsapp:wa,instagram:$("#sIg").value.trim().replace(/^@/,""),updated_at:new Date().toISOString()}).eq("id",1);
+  const {error}=await sb.from("lba_settings").update({whatsapp:wa,instagram:$("#sIg").value.trim().replace(/^@/,""),tiktok:$("#sTt").value.trim().replace(/^@/,""),updated_at:new Date().toISOString()}).eq("id",1);
   if(error){m.textContent="No se pudo guardar: "+error.message;return}
   $("#sWa").value=wa;m.className="msg ok";m.textContent="Guardado. El catálogo ya usa estos datos.";
 });
