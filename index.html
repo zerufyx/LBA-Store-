@@ -57,7 +57,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .brand-txt{display:flex;flex-direction:column;line-height:1.05;text-align:left}
 .brand-txt strong{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.22em}
 .brand-txt span{font-family:var(--display);font-size:9.5px;letter-spacing:.42em;color:var(--muted)}
-.wa{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--gold);color:#1a1205;border:0;border-radius:99px;padding:.5rem .95rem;font-weight:600;font-size:.85rem}
+.wa{margin-left:auto;text-decoration:none;display:flex;align-items:center;gap:8px;background:var(--gold);color:#1a1205;border:0;border-radius:99px;padding:.5rem .95rem;font-weight:600;font-size:.85rem}
 .wa svg{width:16px;height:16px}
 .wa:hover{background:var(--gold-hi)}
 
@@ -80,21 +80,35 @@ main{max-width:1120px;margin:0 auto;padding-inline:16px;padding-block:0 3rem}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-block:1.8rem 1.1rem}
 .sec-head h2{margin:0;font-family:var(--display);font-weight:600;font-size:1.25rem;letter-spacing:.08em}
 .note{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:.2rem .5rem;white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:28px 22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+@media (min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 20px}}
+@media (min-width:1040px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{display:flex;flex-direction:column;min-width:0;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 .ph{position:relative;aspect-ratio:3/4;max-width:100%;overflow:hidden;border-radius:4px;background:#0b0a09}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .ph::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(210,167,90,0);transition:box-shadow .3s;border-radius:4px}
 .card:hover .ph img{transform:scale(1.04)}
 .card:hover .ph::after{box-shadow:inset 0 0 0 1px rgba(210,167,90,.55)}
-.ph .chip{position:absolute;top:12px;left:12px;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-hi);background:rgba(7,6,5,.7);border:1px solid rgba(210,167,90,.35);border-radius:99px;padding:.25rem .6rem;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.info{padding-top:.85rem;display:grid;gap:.2rem}
-.info h3{margin:0;font-family:var(--display);font-weight:600;font-size:1.15rem;letter-spacing:.06em;color:var(--fg)}
-.info .d{font-size:.86rem;color:var(--muted)}
-.info .row{margin-top:.55rem;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.price{font-size:.8rem;color:var(--muted);letter-spacing:.04em}
-.ver{font-size:.78rem;font-weight:600;color:var(--gold-hi);border:1px solid var(--gold-lo);border-radius:99px;padding:.32rem .8rem;transition:background .2s,color .2s}
+.ph .chip{position:absolute;top:8px;left:8px;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-hi);background:rgba(7,6,5,.7);border:1px solid rgba(210,167,90,.35);border-radius:99px;padding:.25rem .6rem;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.info{padding-top:.7rem;display:grid;gap:.15rem;min-width:0}
+.info h3{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(.92rem,3.6vw,1.1rem);letter-spacing:.04em;line-height:1.2;color:var(--fg);overflow-wrap:anywhere}
+.info .d{font-size:.8rem;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.info .row{margin-top:.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
+.price{font-family:var(--display);font-weight:700;font-size:1rem;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.price.ask{font-family:var(--body);font-weight:500;font-size:.78rem;color:var(--muted)}
+.ver{font-size:.72rem;font-weight:600;white-space:nowrap;color:var(--gold-hi);border:1px solid var(--gold-lo);border-radius:99px;padding:.32rem .8rem;transition:background .2s,color .2s}
 .card:hover .ver{background:var(--gold);color:#1a1205;border-color:var(--gold)}
+.card.sold .ph img{filter:grayscale(.7) brightness(.6)}
+.ph .chip.out{left:auto;right:8px;color:#fff;border-color:rgba(255,255,255,.4)}
+.skel{aspect-ratio:3/4;border-radius:4px;background:linear-gradient(100deg,var(--ink-2) 30%,var(--ink-3) 50%,var(--ink-2) 70%);background-size:300% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-150% 0}}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:3rem 0}
+.thumbs{display:flex;gap:8px;padding:10px;overflow-x:auto;background:#0b0a09}
+.thumbs button{flex:none;width:56px;height:70px;border-radius:4px;overflow:hidden;border:1px solid var(--line);padding:0;background:none;opacity:.6}
+.thumbs button[aria-pressed="true"]{opacity:1;border-color:var(--gold)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.cta[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.ft dd a{color:var(--fg);text-decoration:none}.ft dd a:hover{color:var(--gold-hi)}
 
 /* Detalle */
 dialog{border:0;padding:0;background:var(--ink-2);color:var(--fg);width:min(940px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border-radius:10px;border:1px solid var(--line);overflow:auto}
@@ -125,7 +139,7 @@ footer{border-top:1px solid var(--line);margin-top:2.5rem}
 .ft dd{margin:0;color:var(--fg)}
 .replay{background:transparent;border:1px solid var(--line);border-radius:99px;padding:.45rem .95rem;color:var(--fg);font-size:.82rem}
 .replay:hover{border-color:var(--gold-lo)}
-@media (prefers-reduced-motion:reduce){.ph img,.tab,.ver{transition:none}.card:hover .ph img{transform:none}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}.ph img,.tab,.ver{transition:none}.card:hover .ph img{transform:none}}
 </style>
 
 </head>
@@ -158,10 +172,10 @@ footer{border-top:1px solid var(--line);margin-top:2.5rem}
       <img id="hdrMark" src="img/mark.png" alt="" style="opacity:0">
       <span class="brand-txt"><strong class="gold">LUISBA</strong><span>STORE</span></span>
     </button>
-    <button class="wa" type="button" id="waTop" aria-label="Escribir por WhatsApp">
+    <a class="wa" id="waTop" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3Z"/></svg>
       WhatsApp
-    </button>
+    </a>
   </div>
 </header>
 
@@ -174,7 +188,7 @@ footer{border-top:1px solid var(--line);margin-top:2.5rem}
   </section>
 
 
-  <div class="sec-head"><h2 id="secTitle">Toda la colección</h2><span class="note">Maqueta</span></div>
+  <div class="sec-head"><h2 id="secTitle">Toda la colección</h2><span class="note" id="demoNote" hidden>Maqueta</span></div>
   <div class="grid" id="grid"></div>
 </main>
 
@@ -182,9 +196,8 @@ footer{border-top:1px solid var(--line);margin-top:2.5rem}
   <div class="ft">
     <div class="ft-brand"><img src="img/mark.png" alt="Logo LAB"><div class="brand-txt"><strong class="gold">LUISBA</strong><span>STORE</span></div></div>
     <dl>
-      <dt>WhatsApp</dt><dd>Por confirmar</dd>
-      <dt>Instagram</dt><dd>Por confirmar</dd>
-      <dt>Envíos</dt><dd>Por confirmar</dd>
+      <dt>WhatsApp</dt><dd id="ftWa">Por confirmar</dd>
+      <dt>Instagram</dt><dd id="ftIg">Por confirmar</dd>
     </dl>
     <button class="replay" type="button" id="replay">Ver intro otra vez</button>
   </div>
@@ -193,7 +206,7 @@ footer{border-top:1px solid var(--line);margin-top:2.5rem}
 <dialog id="dlg" aria-labelledby="dName">
   <button class="close" type="button" id="dClose" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="det">
-    <div class="det-ph"><img id="dImg" src="" alt=""></div>
+    <div><div class="det-ph"><img id="dImg" src="" alt=""></div><div class="thumbs" id="dThumbs" hidden></div></div>
     <div class="det-in">
       <span class="eyebrow" id="dStyle"></span>
       <h2 class="gold" id="dName"></h2>
@@ -208,44 +221,46 @@ footer{border-top:1px solid var(--line);margin-top:2.5rem}
   </div>
 </dialog>
 
+<script src="config.js"></script>
 <script>
-/* Número de WhatsApp del cliente (formato internacional, solo dígitos). Vacío = maqueta. */
-const WA = '';
-const STYLES = [['pedreria','Pedrería'],['bordada','Bordadas'],['trucker','Trucker']];
-const PRODUCTS = [
-  {id:'espinas',s:'pedreria',n:'Espinas Rosé',img:'img/negra.jpg',
-   d:'Negra con cruz triple de pedrería en tono oro rosa.',
-   long:'Panel frontal y visera cubiertos de espinas bordadas en negro con cristales negros. Al frente, una cruz triple metálica en oro rosa con pedrería transparente.',
-   specs:[['Color','Negro y oro rosa'],['Frente','Cruz triple con pedrería'],['Detalle','Espinas bordadas con cristales negros']]},
-  {id:'calvario',s:'bordada',n:'Calvario',img:'img/crema.jpg',
-   d:'Crema con visera de gamuza café y bordado 3D.',
-   long:'Tres cruces bordadas en relieve al frente y la escena del Calvario rodeando la corona. La visera de gamuza café lleva una corona de espinas bordada y la parte alta tiene cristales.',
-   specs:[['Color','Crema y café'],['Visera','Gamuza con corona de espinas'],['Detalle','Bordado 3D y cristales']]},
-  {id:'rebel',s:'trucker',n:'Rebel Rosa',img:'img/rosa.jpg',
-   d:'Trucker blanca y rosa con parche de felpa.',
-   long:'Frente blanco con el parche “Rebel” y estrella en felpa rosa. Visera rosa con acabado desgastado y laterales con bordado en relieve.',
-   specs:[['Color','Blanco y rosa'],['Frente','Parche de felpa “Rebel”'],['Visera','Rosa, acabado desgastado']]}
+/* Productos y datos de contacto: vienen de Supabase (config.js + panel admin.html).
+   Sin config.js se muestran los 3 productos de la maqueta. */
+const CFG = window.LBA_CONFIG || {};
+const DB = !!(CFG.url && CFG.anonKey && /^https:\/\/.+\.supabase\.co/.test(CFG.url));
+let WA = '', IG = '';
+const DEMO = [
+  {id:'d1',name:'Espinas Rosé',summary:'Negra con cruz triple de pedrería en tono oro rosa.',color:'Negro y oro rosa',price:null,sold:false,images:['img/negra.jpg'],
+   description:'Panel frontal y visera cubiertos de espinas bordadas en negro con cristales negros. Al frente, una cruz triple metálica en oro rosa con pedrería transparente.'},
+  {id:'d2',name:'Calvario',summary:'Crema con visera de gamuza café y bordado 3D.',color:'Crema y café',price:null,sold:false,images:['img/crema.jpg'],
+   description:'Tres cruces bordadas en relieve al frente y la escena del Calvario rodeando la corona. La visera de gamuza café lleva una corona de espinas bordada y la parte alta tiene cristales.'},
+  {id:'d3',name:'Rebel Rosa',summary:'Trucker blanca y rosa con parche de felpa.',color:'Blanco y rosa',price:null,sold:false,images:['img/rosa.jpg'],
+   description:'Frente blanco con el parche “Rebel” y estrella en felpa rosa. Visera rosa con acabado desgastado y laterales con bordado en relieve.'}
 ];
+let PRODUCTS = DB ? [] : DEMO, LOADING = DB, LOADERR = false;
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^(https:\/\/|img\/)/.test(String(u||'')) ? String(u) : 'img/logo.png';
+const money = n => '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2});
+const priceHtml = p => p.price!=null ? `<span class="price">${money(p.price)}</span>` : `<span class="price ask">Consultar precio</span>`;
 
 /* ---------- Catálogo ---------- */
-let cur = 'todo';
-const tabsEl = document.getElementById('tabs'), gridEl = document.getElementById('grid');
-const styleName = k => STYLES.find(s=>s[0]===k)[1];
-const count = k => k==='todo' ? PRODUCTS.length : PRODUCTS.filter(p=>p.s===k).length;
-document.getElementById('facts').innerHTML = [`${PRODUCTS.length} modelos`, 'Pedidos por WhatsApp', 'Más modelos pronto'].map(t=>`<span>${t}</span>`).join('');
-function renderTabs(){
-  tabsEl.innerHTML = [['todo','Todas'],...STYLES].map(([k,l]) => `<button class="tab" role="tab" type="button" id="tab-${k}" data-k="${k}" aria-selected="${k===cur}">${l}<em>${count(k)}</em></button>`).join('');
+const gridEl = document.getElementById('grid');
+function renderFacts(){
+  const n = PRODUCTS.length;
+  document.getElementById('facts').innerHTML = (LOADING ? ['Cargando modelos…'] : [`${n} modelo${n===1?'':'s'}`,'Pedidos por WhatsApp']).map(t=>`<span>${t}</span>`).join('');
 }
 function renderGrid(){
-  const list = PRODUCTS.filter(p => cur==='todo' || p.s===cur);
-  document.getElementById('secTitle').textContent = cur==='todo' ? 'Toda la colección' : styleName(cur);
-  gridEl.innerHTML = list.map(p => `
-    <button class="card" type="button" data-id="${p.id}" aria-label="Ver ${p.n}">
-      <div class="ph"><img src="${p.img}" alt="Gorra ${p.n}" loading="lazy"></div>
+  renderFacts();
+  if (LOADING){ gridEl.innerHTML = '<div class="skel"></div>'.repeat(4); return; }
+  if (LOADERR){ gridEl.innerHTML = '<p class="empty">No se pudo cargar el catálogo. Revisa tu conexión y recarga la página.</p>'; return; }
+  if (!PRODUCTS.length){ gridEl.innerHTML = '<p class="empty">Pronto subiremos los modelos nuevos.</p>'; return; }
+  gridEl.innerHTML = PRODUCTS.map(p => `
+    <button class="card${p.sold?' sold':''}" type="button" data-id="${esc(p.id)}" aria-label="Ver ${esc(p.name)}">
+      <div class="ph"><img src="${esc(safeUrl(p.images[0]))}" alt="Gorra ${esc(p.name)}" loading="lazy">${p.sold?'<span class="chip out">Agotada</span>':''}</div>
       <div class="info">
-        <h3>${p.n}</h3>
-        <span class="d">${p.d}</span>
-        <div class="row"><span class="price">Precio por definir</span><span class="ver">Ver detalles</span></div>
+        <h3>${esc(p.name)}</h3>
+        ${p.summary?`<span class="d">${esc(p.summary)}</span>`:''}
+        <div class="row">${priceHtml(p)}<span class="ver">Ver</span></div>
       </div>
     </button>`).join('');
 }
@@ -253,24 +268,57 @@ renderGrid();
 
 const dlg = document.getElementById('dlg');
 const waLink = msg => WA ? `https://wa.me/${WA}?text=${encodeURIComponent(msg)}` : null;
+function applyLinks(){
+  const top = document.getElementById('waTop'), u = waLink('Hola, quiero ver las gorras disponibles.');
+  top.href = u || '#'; top.toggleAttribute('aria-disabled', !u);
+  document.getElementById('ftWa').innerHTML = WA ? `<a href="https://wa.me/${WA}" target="_blank" rel="noopener">${WA.length===11&&WA[0]==='1'?`+1 (${WA.slice(1,4)}) ${WA.slice(4,7)}-${WA.slice(7)}`:'+'+WA}</a>` : 'Por confirmar';
+  document.getElementById('ftIg').innerHTML = IG ? `<a href="https://instagram.com/${encodeURIComponent(IG)}" target="_blank" rel="noopener">@${esc(IG)}</a>` : 'Por confirmar';
+}
+applyLinks();
+document.getElementById('waTop').addEventListener('click', e => { if (!WA) e.preventDefault(); });
+
+function showImg(p,i){
+  const im = document.getElementById('dImg'); im.src = safeUrl(p.images[i]); im.alt = 'Gorra ' + p.name;
+  document.querySelectorAll('#dThumbs button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+}
+let curP = null;
 function openProduct(id){
-  const p = PRODUCTS.find(x=>x.id===id);
-  document.getElementById('dImg').src = p.img; document.getElementById('dImg').alt = 'Gorra ' + p.n;
-  document.getElementById('dStyle').textContent = 'Gorra';
-  document.getElementById('dName').textContent = p.n;
-  document.getElementById('dDesc').textContent = p.long;
-  document.getElementById('dSpecs').innerHTML = [...p.specs,['Precio','Por definir']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
-  const cta = document.getElementById('dCta'), url = waLink(`Hola, me interesa la gorra ${p.n}.`);
-  if (url){ cta.href = url; cta.removeAttribute('aria-disabled'); document.getElementById('dNote').textContent = ''; }
-  else { cta.href = '#'; cta.setAttribute('aria-disabled','true'); document.getElementById('dNote').textContent = 'Número de WhatsApp por confirmar.'; }
+  const p = PRODUCTS.find(x=>String(x.id)===String(id)); if(!p) return; curP = p;
+  const th = document.getElementById('dThumbs');
+  th.hidden = p.images.length < 2;
+  th.innerHTML = p.images.length<2 ? '' : p.images.map((u,k)=>`<button type="button" data-k="${k}" aria-label="Foto ${k+1}"><img src="${esc(safeUrl(u))}" alt=""></button>`).join('');
+  showImg(p,0);
+  document.getElementById('dStyle').textContent = p.sold ? 'Agotada' : 'Gorra';
+  document.getElementById('dName').textContent = p.name;
+  document.getElementById('dDesc').textContent = p.description || p.summary || '';
+  const specs = [];
+  if (p.color) specs.push(['Color', esc(p.color)]);
+  specs.push(['Precio', p.price!=null ? money(p.price) : 'Consultar']);
+  specs.push(['Estado', p.sold ? 'Agotada' : 'Disponible']);
+  document.getElementById('dSpecs').innerHTML = specs.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const cta = document.getElementById('dCta'), url = !p.sold && waLink(`Hola, me interesa la gorra ${p.name}${p.price!=null?' ('+money(p.price)+')':''}.`);
+  cta.href = url || '#'; cta.toggleAttribute('aria-disabled', !url);
+  document.getElementById('dNote').textContent = p.sold ? 'Este modelo está agotado. Escríbenos para saber cuándo vuelve.' : (WA ? '' : 'Número de WhatsApp por confirmar.');
   dlg.showModal(); dlg.scrollTop = 0;
 }
+document.getElementById('dThumbs').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && curP) showImg(curP, +b.dataset.k); });
 gridEl.addEventListener('click', e => { const c = e.target.closest('.card'); if(c) openProduct(c.dataset.id); });
-document.getElementById('dCta').addEventListener('click', e => { if (!WA) e.preventDefault(); });
+document.getElementById('dCta').addEventListener('click', e => { if (e.currentTarget.hasAttribute('aria-disabled')) e.preventDefault(); });
 document.getElementById('dClose').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-document.getElementById('waTop').addEventListener('click', () => { const u = waLink('Hola, quiero ver las gorras disponibles.'); if (u) window.open(u,'_blank'); });
 document.getElementById('brandBtn').addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
+
+/* ---------- Datos desde Supabase ---------- */
+document.getElementById('demoNote').hidden = DB;
+if (DB){
+  const rest = path => fetch(CFG.url.replace(/\/$/,'') + '/rest/v1/' + path, {headers:{apikey:CFG.anonKey, Authorization:'Bearer '+CFG.anonKey}})
+    .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
+  rest('lba_settings?select=whatsapp,instagram&id=eq.1').then(r => { const s = r[0]; if(!s) return;
+    WA = String(s.whatsapp||'').replace(/\D/g,''); IG = String(s.instagram||'').replace(/^@/,'').trim(); applyLinks(); }).catch(()=>{});
+  rest('lba_products?select=id,name,summary,description,color,price,sold,images&active=eq.true&order=sort.asc,created_at.desc')
+    .then(rows => { PRODUCTS = rows.map(r => ({...r, price: r.price==null?null:+r.price, images: (r.images&&r.images.length)?r.images:['img/logo.png']})); LOADING = false; renderGrid(); })
+    .catch(() => { LOADING = false; LOADERR = true; renderGrid(); });
+}
 
 /* ---------- Polvo dorado ---------- */
 const cv = document.getElementById('dust'), cx = cv.getContext('2d');
