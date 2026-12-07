@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#070605">
 <meta name="description" content="Catálogo de gorras de Luisba Store. Arma tu pedido y mándalo por WhatsApp.">
 <link rel="icon" type="image/png" href="img/mark.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Luisba Store">
+<meta property="og:title" content="Luisba Store · Gorras">
+<meta property="og:description" content="Mira la colección y arma tu pedido por WhatsApp.">
+<meta property="og:image" content="https://zerufyx.github.io/LBA-Store-/img/logo.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Luisba Store Catálogo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -375,6 +380,7 @@ section{scroll-margin-top:70px}
 <div class="toast" id="toast" role="status">Agregada al pedido</div>
 
 <script src="config.js"></script>
+<script>window.LBA_DEEP = new URLSearchParams(location.search).get("p");</script>
 <script>
 /* ---------- Polvo dorado ---------- */
 const cv = document.getElementById('dust'), cx = cv.getContext('2d');
@@ -449,7 +455,8 @@ function exit(){
 $('skip').addEventListener('click', exit);
 $('replay').addEventListener('click', play);
 addEventListener('resize', () => { if(!intro.hidden) size(); });
-Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,1500))]).then(play);
+if (window.LBA_DEEP){ intro.hidden = true; mark.style.opacity = 1; }
+else Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,1500))]).then(play);
 
 </script>
 <script>
@@ -475,6 +482,8 @@ const safeUrl = u => /^(https:\/\/|img\/)/.test(String(u||'')) ? String(u) : 'im
 const money = n => '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2});
 const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const fmtTel = n => { const d = String(n).replace(/\D/g,'').replace(/^1(?=\d{10}$)/,''); return d.length===10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : d; };
+const BASE = location.origin + location.pathname.replace(/index\.html$/,'');
+const pUrl = x => BASE + '?p=' + encodeURIComponent(x.id);
 const waLink = t => WA ? `https://wa.me/${WA}${t?`?text=${encodeURIComponent(t)}`:''}` : null;
 const WA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9 9.5c.3 2.3 2.2 4.3 4.6 4.8l1-1.2" stroke-linecap="round"/></svg>';
 qs('#yr').textContent = new Date().getFullYear();
@@ -513,7 +522,7 @@ function renderGrid(){
   const list = P.filter(x => (cat==='todos' || x.category===cat) && norm(x.name+' '+x.summary+' '+x.color).includes(norm(q)));
   if (!list.length){ const w = waLink('Hola, estoy buscando: ' + q); gridEl.innerHTML = `<p class="empty">No encontramos “${esc(q)}”.${w?` <a href="${w}" target="_blank" rel="noopener">Pregúntanos por WhatsApp</a>.`:''}</p>`; return; }
   gridEl.innerHTML = list.map((x,i) => {
-    const w = waLink('Hola, quiero consultar por la gorra ' + x.name);
+    const w = waLink(`Hola, quiero consultar por la gorra ${x.name}${x.price!=null?' ('+money(x.price)+')':''}\n${pUrl(x)}`);
     return `<article class="card${x.sold?' sold':''}" style="animation-delay:${Math.min(i,8)*60}ms">
       <button class="ph" type="button" data-open="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${x.sold?'<span class="ptag sold">Agotada</span>':x.badge?`<span class="ptag">${esc(x.badge)}</span>`:''}<img src="${esc(safeUrl(x.images[0]))}" alt="Gorra ${esc(x.name)}" loading="lazy"></button>
       <button class="cname" type="button" data-open="${esc(x.id)}">${esc(x.name)}</button>
@@ -534,7 +543,7 @@ function openDetail(id){
   const specs = [];
   if (x.color) specs.push(['Color', esc(x.color)]);
   specs.push(['Estado', x.sold ? 'Agotada' : 'Disponible']);
-  const w = waLink('Hola, quiero consultar por la gorra ' + x.name);
+  const w = waLink(`Hola, quiero consultar por la gorra ${x.name}${x.price!=null?' ('+money(x.price)+')':''}\n${pUrl(x)}`);
   d.innerHTML = `<button class="xb" type="button" data-close aria-label="Cerrar">×</button>
   <div class="dgrid"><div><div class="dph">${x.sold?'<span class="ptag sold">Agotada</span>':x.badge?`<span class="ptag">${esc(x.badge)}</span>`:''}<img id="dimg" src="${esc(safeUrl(x.images[0]))}" alt="Gorra ${esc(x.name)}"></div>
   ${x.images.length>1?`<div class="thumbs">${x.images.map((u,k)=>`<button type="button" data-th="${k}" aria-pressed="${!k}" aria-label="Foto ${k+1}"><img src="${esc(safeUrl(u))}" alt=""></button>`).join('')}</div>`:''}</div>
@@ -550,6 +559,7 @@ function openDetail(id){
   d.querySelector('.thumbs')?.addEventListener('click', e => { const b = e.target.closest('[data-th]'); if(!b) return; d.querySelector('#dimg').src = safeUrl(x.images[+b.dataset.th]); d.querySelectorAll('[data-th]').forEach(el => el.setAttribute('aria-pressed', el===b)); });
   const da = d.querySelector('#dAdd'); if (da) da.onclick = () => { add(x.id, size, d.querySelector('.dph')); closeAll(); };
   show(d); d.scrollTop = 0;
+  try { history.replaceState(null, '', '?p=' + encodeURIComponent(x.id)); } catch(e){}
 }
 
 /* ---------- Pedido (carrito) ---------- */
@@ -585,8 +595,8 @@ function renderCart(){
   const tot = rows.reduce((a,{i,x}) => a + (x.price!=null ? x.price*i.q : 0), 0);
   const allPriced = rows.length && rows.every(r => r.x.price != null);
   qs('#tot').hidden = !tot; qs('#totN').textContent = tot ? money(tot) + (allPriced ? '' : ' + consultar') : '';
-  const lines = rows.map(({i,x}) => `• ${i.q}x ${x.name}${i.size?` (talla ${i.size})`:''}${x.price!=null?` — ${money(x.price*i.q)}`:''}`);
-  const u = cart.length ? waLink(`Hola Luisba Store, quiero hacer este pedido:\n${lines.join('\n')}${tot?`\nTotal: ${money(tot)}${allPriced?'':' + lo que falte por consultar'}`:''}\n¿Me confirman disponibilidad y entrega?`) : null;
+  const lines = rows.map(({i,x}) => `• ${i.q}x ${x.name}${i.size?` (talla ${i.size})`:''}${x.price!=null?` — ${money(x.price*i.q)}`:''}\n  ${pUrl(x)}`);
+  const u = cart.length ? waLink(`Hola Luisba Store, quiero hacer este pedido:\n\n${lines.join('\n\n')}\n${tot?`\nTotal: ${money(tot)}${allPriced?'':' + lo que falte por consultar'}`:''}\n¿Me confirman disponibilidad y entrega?`) : null;
   const a = qs('#checkout'); a.href = u || '#'; a.toggleAttribute('aria-disabled', !u);
   qs('#cnote').textContent = !WA && cart.length ? 'Número de WhatsApp por confirmar.' : 'Te confirmamos disponibilidad y entrega por WhatsApp.';
 }
@@ -594,7 +604,7 @@ function renderCart(){
 /* ---------- Hojas ---------- */
 let lastFocus = null;
 function show(el){ closeAll(true); lastFocus = document.activeElement; qs('#scrim').classList.add('on'); el.classList.add('on'); document.body.style.overflow = 'hidden'; setTimeout(() => el.querySelector('button,a')?.focus({preventScroll:true}), 60); }
-function closeAll(keep){ qsa('.sheet.on,.scrim.on').forEach(e => e.classList.remove('on')); if (!keep){ document.body.style.overflow = ''; lastFocus?.focus?.({preventScroll:true}); } }
+function closeAll(keep){ if (qs('#detail').classList.contains('on') && location.search){ try { history.replaceState(null, '', location.pathname); } catch(e){} } qsa('.sheet.on,.scrim.on').forEach(e => e.classList.remove('on')); if (!keep){ document.body.style.overflow = ''; lastFocus?.focus?.({preventScroll:true}); } }
 qs('#openCart').onclick = qs('#navCart').onclick = () => show(qs('#cart'));
 qs('#openMenu').onclick = () => show(qs('#menu'));
 qs('#brandBtn').onclick = () => window.scrollTo({top:0, behavior:'smooth'});
@@ -644,7 +654,10 @@ function burst(x, y, n = 30){
 }
 
 /* ---------- Arranque ---------- */
+function openDeep(){ const id = window.LBA_DEEP; if (!id) return; window.LBA_DEEP = null;
+  if (findP(id)) setTimeout(() => openDetail(id), 250); else { try { history.replaceState(null, '', location.pathname); } catch(e){} } }
 renderCats(); renderGrid(); renderCart(); auto();
+if (!DB) openDeep();
 if (DB){
   const rest = path => fetch(CFG.url.replace(/\/$/,'') + '/rest/v1/' + path, {headers:{apikey:CFG.anonKey, Authorization:'Bearer ' + CFG.anonKey}})
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -660,8 +673,8 @@ if (DB){
       price:r.price==null?null:+r.price, sold:!!r.sold, sizes:String(r.sizes||'').split(',').map(s=>s.trim()).filter(Boolean),
       images:(r.images&&r.images.length)?r.images:['img/logo.png']}));
     LOADING = false; CATS.forEach(c => { if (!c.image || c.image === 'img/logo.png' || c.image === 'img/negra.jpg'){ const p = P.find(x => x.category === c.slug); if (p) c.image = p.images[0]; } });
-    renderCats(); renderGrid(); renderCart(); renderHero();
-  }).catch(() => { LOADING = false; LOADERR = true; renderGrid(); });
+    renderCats(); renderGrid(); renderCart(); renderHero(); openDeep();
+  }).catch(() => { LOADING = false; LOADERR = true; renderGrid(); window.LBA_DEEP = null; });
 }
 
 </script>
